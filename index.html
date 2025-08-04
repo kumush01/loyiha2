@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kosmetika Do‘koni</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #fff0f5;
+      padding: 0 20px 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+    }
+
+    h1 {
+      color: #c71585;
+    }
+
+    .cart-icon {
+      position: relative;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: red;
+      color: white;
+      border-radius: 50%;
+      padding: 3px 7px;
+      font-size: 14px;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .card {
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 15px;
+      width: 200px;
+      background-color: #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .card h3 {
+      margin: 10px 0 5px;
+    }
+
+    .card p {
+      margin: 5px 0;
+    }
+
+    .card button {
+      background-color: #d63384;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .card button:hover {
+      background-color: #ad2c6e;
+    }
+
+    #cart {
+      margin-top: 30px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    #cart h2 {
+      text-align: center;
+      color: #800080;
+    }
+
+    #cart ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    #cart li {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed #ccc;
+    }
+
+    .remove-btn {
+      background: none;
+      color: red;
+      border: none;
+      cursor: pointer;
+    }
+
+    .summary {
+      margin-top: 15px;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background-color: #4caf50;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Kosmetika Mahsulotlari</h1>
+    <div class="cart-icon">
+      🛒 <span class="cart-count" id="cart-count">0</span>
+    </div>
+  </header>
+
+  <div class="container" id="product-list"></div>
+
+  <div id="cart">
+    <h2>🛍️ Savat</h2>
+    <ul id="cart-items"></ul>
+    <div class="summary">
+      Jami: <span id="total-items">0</span> ta | Umumiy: <span id="total-price">0</span> so‘m
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Mahsulot savatga qo‘shildi ✅</div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Maybelline Pomada", price: 48000, img: "https://avatars.mds.yandex.net/i?id=5b1b872b518a584910db0a2f263be664_l-4779391-images-thumbs&n=13" },
+      { id: 2, name: "L'Oreal Tonal Krem", price: 67000, img: "https://yandex-images.clstorage.net/97rCZJ367/c89012Vsa0/UZfMwezBTTHSeqvE15LCRvI_ddcVu0Qp7xBHxmEdwHCWXu8rWghqzahLUD0xC0njHcFS-x2U4tMoNRAoWk-K4xeXj42rgFBthT6xkN-Rx0TvYjbGCeFAdPVSG8ojEJwrkVqGTCN5S_bWLHpKG3JTtELEU7RX1_G0Eyx5WywLpJBMh8z22PkQPuJa6ufTu9RH83dy5TncY3XBIw33G2GZQvg8sVUDYlzuzSRHdytrbKVo5Fy7PuHdhChnSlM6MYOgY6Hi69r1IDnkWNLwzr_jW-9rXuo33nh53BURxjVdg13SD7FcDU9hw-gwYnQxaEyFQ-h7nhHM_rsfX1BQBA2HkmqizO_49iom20Xx2PmIzkbIe0LKGN5pfdI1LOkSeoNswSG3eRpAfuj9KVt6C0ZZokjkWIcJ1uW4A01HfR4wgLJrg_fK8McoDsVxzNnundBv-UlC8zjRSW_sJQvKGEerbs0onWklTHzx0Rd3YwVdQKNH5FCmFP_pggdWYmg1N5GQQJnh89HbJw3yQcnw55bOWf1afucU9l5z6BAxwz1nu2P0BLFHAXJ88_E7d0QxWl6ZWu9_jivtxaMufFVSPzuQkGae8MfNxzk-00HE38e98HPNW1TLOe1ad8kOCt8rSJZY7AONWTZaauXqLWF_KFtzlEXiU64swM2tG1pFXTk7g6xej_HC6tcPPvdZyujXs-Rg-3RP5w_OQmbgMzzRJnKVU-UZiXQPUV3v2CledR9GW6Z-ynSeEMTPvgZ5d3QVHrqZfazV68zKChb3SsLH2pb_Tv1DSPYW-UVF0w0cyx9ftF3ILpRBLXV74ck2V3cWe0u6WcFVmBPgxaYZdnZYJxGAgUKV2uf29Cw5x3rs0c-51UzAX1j0JttrRsIEGeMSUrdf2Tm0ezBUa9j2OUlLEE9kvn_GVK8b7umYDXZZYCANrYFthMDG0sIbP_x6wvP5kdNV-3Vx4A7wQEDiFxjwOHo" },
+      { id: 3, name: "NYX Konsiler", price: 54000, img: "https://avatars.mds.yandex.net/i?id=d79d298caf5e82b225b0883bbe10c4a0_l-4825391-images-thumbs&n=13" },
+      { id: 4, name: "Essence Qosh Qalami", price: 23000, img: "https://images.uzum.uz/cijvsr75d7kom1tjdbug/original.jpg" },
+      { id: 5, name: "Nivea Yuz Kremi", price: 58000, img: "https://iis-akakce.akamaized.net/p.x?%2F%2Fcdn.dsmcdn.com%2Fty308%2Fproduct%2Fmedia%2Fimages%2F20220124%2F9%2F34541515%2F369127355%2F1%2F1_org_zoom.jpg" },
+      { id: 6, name: "MaxFactor Tush", price: 39000, img: "https://avatars.mds.yandex.net/i?id=d180ee98903a337de9d13bde440400b26ad00c94-12795182-images-thumbs&n=13" },
+      { id: 7, name: "Dior Lab Bo'yog'i", price: 73000, img: "https://images.uzum.uz/ctogmh45j42bjc45ps1g/t_product_540_high.jpg" },
+      { id: 8, name: "Revolution Bronzer", price: 41000, img: "https://avatars.mds.yandex.net/i?id=b7c016bcef3ae809ab35dbf4d8304110_l-16479758-images-thumbs&n=13" },
+      { id: 9, name: "Garnier Yuz Niqobi", price: 20000, img: "https://www.bim.com.tr/Uploads/aktuel-urunler/850_buyuk_543X467_yuz%20temizleme%20jeli.jpg" },
+      { id: 10, name: "Avon Skrab", price: 28000, img: "https://yandex-images.clstorage.net/97rCZJ367/c89012Vsa0/UZfMwezBTTHSeqvE15LCRvI_ddcVu0Qp7xBHxWsZxCCUWu4jVQk7mq0bBzg2Chq2GsYD-hiWttooOUYiX0_Z4BeUi42vglFvgz20hJuVy0LtdGifFfxYe-QHXMY-W8l4nVjqTD15SOvGMWFEFXVkrE3OUqkBi_aeE1MDSyU6m5hincnUyPQoL9Rd1tLsmeFR7mh92zbMZVjlMy3QA2O4ffQxjHskWVP83ippeShFfZNc5HKmDuLAsiNoSHgtLKG_UrLv-tX2JB_TW9Tq-4TlZvJ0Yfc5wmdD6S4bzDJNhGfrG797LVd-wfMPfVwrX36zfM9-gSvN7ZEcX3BiLhKdu2C77NTR1CcVzGTJydOz0kvvU3HrGe1nUu0gO_EdaqNn2giRfQhAcd7YGmRlJWVQplvEcqIy1feKH0NidQMIoLxAus3v9NwWF-R6_fTSpMdVxmJD6yDNaHL_HivWPmCeT9gEmFcYf33cwTZaSTxrS79ay3KqE8jehiVHeVAWI6etYpHX-c39ChjnTc3x-63MS_BmUNc04U9l4xoe7DdFvl_VPbR7NltD3MMWdkkbX0yhYNZ5hTv3zKoEblNnLCmrrGK30Oj54RYG1GzN_NSN53XaVlH9GMxUYec7ANcrU5Fy7iWzRyhsa8rVDWBfIEZNjG3JdKkb8OGiClt1dyMvq79ej8Hp_MYGMNRI1fLjnelhyWB-5jT6d3n2Ej3hJV6rceUsqUMFVWD93z9kYCpxUKRf8lyOK8zloBlGVkUKA46Ga6zizdXgGzX8SMb6zJDMeudmSeEl40B-1SEDwT9nhlDrAZ5eMHdE29Eue2koeG20Q9VXry3PwaoBWVlEJjGBvHOT28LZ2iUT03j21NqF41DlW1XxJ9NiUNYwCsQXaotT6RCJfgpqZcvoEXR3FH5Zm0fzUK4ax8-GP01Zax42nZFzvMrY-P4TJNVD9vr4s8tW_GB_2DP7SXvQEBnFBEA" },
+      { id: 11, name: "Fenty Highlighter", price: 63000, img: "https://yandex-images.clstorage.net/97rCZJ367/c89012Vsa0/UZfMwezBTTHSeqvE15LCRvI_ddcVu0Qp7xBHwWNJxHOYUOknUA44mqgfCj9nBRPnGZIB_E_DvdJ8OBZyDEHR5xXH2sOmhFJl12-1kIfOlRq_KCuBTP1Ad-ERCYonQ4d7whr_cg9IMsekTwBSDX1rl3PvZIU-7MqSLWJHdBdXm6B4qZj61PEREfNi9Mnguu1Q6EVI3TvxamTiDRzOBHO6WMMujmQycEPCzSZmZRRdcIBr9Gy4A9zTrTxIZ3sYPq2MSJLTydznKzbDTdLn_bjhYO9DSuUs7G5T_hEA4gt9uEPPM7h4A15_2NIMVWUdU129RtF4nQDG0I0cY2tcPRGAr3el69Pf2Rcy8UTRyfma4mrwfFfGBNtZfuM2EP4rUrhSyz2YRSx5WNjjH3tjOERSom3EYaQO_P6YO2hnfyQJmrR0ufnE8sMqNdFF8PLcktNo2GJj-wXMTGDKByL-EnK3ctkDiGIPc2Xw4RNySSh7XqB06F-IF_LlgTpnZ3cFFLO4Tr3i4efoLSTzburk5bPPZ9tVU_4sxUd-_AMxwgZekGXFB71YBlZF4OwqXmUGX2CgdshziDDG4p8AemxYLSuhlG-UyNbd4iEl80jt9dGv03nodFPzA-VsQNYzMOgqc4thwSajYxpAas3XMllZGGhItmDTZZ4L3-OyDWVhdA0sjJxhoe7G0uQhNs9w_PTUiMNP6FBL_TT1YlTFBR_zBkWoedAPnlUUTVDO3DtDXTVRQ4Fq4WGhAej-mj9eSVM9EIiecrzN9PvIBA_6U9_Q_a7eSsBQWPUb-EdP6wMo9Bdcn37zPKB1DnR979IWdEAAc2enZPB-qAPhw4ojeUJyOxOslGqjwvXX-gs14mzm3_GU4GzvYGjbDe1oZek-NOQVbL1Q8C2pcCZ5cOzQB2NgOm5Gt13PcbY_5_elJ19FcwwborhUt8La7_0XGOJD98XQsNZb6Vto9S_bQGPwBR7NAUQ" },
+      { id: 12, name: "Urban Decay Soyalar", price: 79000, img: "https://avatars.mds.yandex.net/i?id=4d112405153a8daa330e5ac7713f4781_l-5232627-images-thumbs&n=13" },
+      { id: 13, name: "La Roche-Posay Gel", price: 41000, img: "https://avatars.mds.yandex.net/i?id=b881ba3b5a62f322490f12be9ddb4f6129f1de71-9096591-images-thumbs&n=13" },
+      { id: 14, name: "The Ordinary Moy", price: 47000, img: "https://i.ebayimg.com/images/g/rLAAAOSwFfhnchRU/s-l1600.jpg" },
+      { id: 15, name: "Erborian BB Krem", price: 59000, img: "https://yandex-images.clstorage.net/97rCZJ367/c89012Vsa0/UZfMwezBTTHSeqvE15LCRvI_ddcVu0Qp7xBHkGtIx3KRD-slV10-n65PAm5gCkzgTpFSrRqS4Y18OUBOA1TY5xDHjJmpgE4122ji2MXR0kv_fHnBR_VAZr0aR5ZgdK1X4SuGXDBxTuDXB1JjNllS-17VaZNZ_86oPkFmeh4Nv5Nshdr0zd05OfF74cTQlfF7wl949TbjfV7MHy7_BkO0d_o8nkc4THPQzjhDSRZWXZJo-VmoEszGvgRmVlU4I6KRYLXd8s_lLiT1TP3YzLn-dcBEdOgA_0xw8AUx1TVDvXnXAbNiLGlwys0YY2IacXi9RdpmnyrWxYA4YmRcOw2ms2O_ws3SxgYTwmHg_9yl3lrAVXDmIMJjV9cFAMYbRZhu2B6YdzVQfvDjDURpFlJhpV_BZYM4weiaBWVEXRo2g7tSverT5vsHBNd_yc7uped6z3Vi2DDlQF3qLQLKEm-IUdQcgVsLfGf--BRFZhZaQLh2zV-HI-T9sQJ0ZnYAILqaTrLp5Nb-Lg3cYf_K_ZnzVuhiftwF30l4yj0P8z5DpnXqHIN7J3xAyv8Kf3sddWiHZOF-rgnTx7sOdWZQBzGOhlKs2sXW8wEt91_V-vyz33vzZnr9G-RVbuUQNOs5f7hCwgqVYDFqe9P-J3JkEFlIgEnpcJsvw8i9DmZaaBYwi6FCmtrhzv02PflLxszTqPNN0H5r1CbSW2PfEz_iI3uVe8k9n1I1VXHk4w9AXzh-eLxN62OGDPHhkStfb0s1FKKHX5_y4d31GTDcUOjK5K_iVOd5SOcY8kFa8jIxzxRmoFntG5FDKlxz7d4fXHgzX36_aeF7mQPwzaMkZXd0DBuuvWG53dHt2w8l83rq9_i_4GTFV0v2EfdpV_8xM94DRppEzAuofCVCT-vqMFheNF5Jt2fNRY0D3_WkOEh3Wx0Bj5lXjtvq7fUtE9t888zSlvRM7nxN1gL2en3XMBnSI0w" },
+      { id: 16, name: "L'Oreal Soch Spreyi", price: 22000, img: "https://cdn03.ciceksepeti.com/cicek/kcm16480589-1/XL/loreal-paris-elseve-color-vive-sari-sac-bakim-spreyi-150-ml-kcm16480589-1-0d32a1c0b6c0445f920ffe03f545da27.jpg" },
+      { id: 17, name: "Oriflame Manikyur", price: 34000, img: "https://avatars.mds.yandex.net/i?id=ccd18e12037dfbde7786e3b6c6e5ec2c-3706871-images-thumbs&n=13r" },
+      { id: 18, name: "Versace Parfyum", price: 125000, img: "https://goods-photos.static1-sima-land.com/items/775405/0/1600.jpg?v=1581503670" },
+      { id: 19, name: "Garnier Makiyaj Tozalagich", price: 35000, img: "https://avatars.dzeninfra.ru/get-zen_doc/1947084/pub_5db7310abd639600b176d5f3_5db7315492414d00ac4e0237/scale_1200" },
+      { id: 20, name: "EOS Lab Balzami", price: 18000, img: "https://i.pinimg.com/736x/b5/a0/76/b5a0760999182f4783d159d85d28f4f6--eos-products-lip-balm.jpg" }
+    ];
+
+    const cart = [];
+    const productList = document.getElementById("product-list");
+    const cartItems = document.getElementById("cart-items");
+    const totalItems = document.getElementById("total-items");
+    const totalPrice = document.getElementById("total-price");
+    const cartCount = document.getElementById("cart-count");
+    const toast = document.getElementById("toast");
+
+    // Mahsulotlarni chiqarish
+    products.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${product.img}" alt="${product.name}">
+        <h3>${product.name}</h3>
+        <p>${product.price.toLocaleString()} so‘m</p>
+        <button onclick="addToCart(${product.id})">Savatga qo‘shish</button>
+      `;
+      productList.appendChild(card);
+    });
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      cart.push(product);
+      showToast(product.name);
+      renderCart();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      cartItems.innerHTML = "";
+      let total = 0;
+      cart.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          ${item.name} - ${item.price.toLocaleString()} so‘m
+          <button class="remove-btn" onclick="removeFromCart(${index})">❌</button>
+        `;
+        cartItems.appendChild(li);
+        total += item.price;
+      });
+      totalItems.textContent = cart.length;
+      totalPrice.textContent = total.toLocaleString();
+      cartCount.textContent = cart.length;
+    }
+
+    function showToast(productName) {
+      toast.textContent = `${productName} savatga qo‘shildi ✅`;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1500);
+    }
+  </script>
+</body>
+</html>
